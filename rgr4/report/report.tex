@@ -1,0 +1,129 @@
+%!TEX TS-program = xelatex
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setmonofont{Consolas}
+\newfontfamily\coverfont{Calibri Light}
+\usepackage[russian]{babel}
+\usepackage[left=25mm,right=15mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amssymb,array,booktabs,caption,graphicx,listings,tabularx,float,tikz,needspace}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{3em}
+\pagestyle{plain}
+\lstset{basicstyle=\ttfamily\fontsize{8.5}{10.3}\selectfont,
+ columns=fullflexible,keepspaces=true,breaklines=true,
+ numbers=none,tabsize=4,showstringspaces=false,
+ frame=single,xleftmargin=0pt,
+ aboveskip=5pt,belowskip=5pt}
+
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=north west,inner sep=0pt] at (current page.north west)
+  {\includegraphics[width=\paperwidth,height=\paperheight]{assets/cover_template.png}};
+\fill[white]
+  ([xshift=6.7cm,yshift=-15.55cm]current page.north west)
+  rectangle
+  ([xshift=14.3cm,yshift=-16.43cm]current page.north west);
+\node[align=center,inner sep=0pt,font=\coverfont\fontsize{14}{17}\selectfont]
+  at ([xshift=10.5cm,yshift=-16.0cm]current page.north west) {РГЗ № 4};
+\fill[white]
+  ([xshift=4.5cm,yshift=-17.88cm]current page.north west)
+  rectangle
+  ([xshift=16.5cm,yshift=-18.82cm]current page.north west);
+\node[align=center,inner sep=0pt,font=\coverfont\fontsize{16}{19}\selectfont]
+  at ([xshift=10.5cm,yshift=-18.37cm]current page.north west)
+  {ПРОГРАММИРОВАНИЕ СОПРОЦЕССОРА};
+\end{tikzpicture}
+\null
+\end{titlepage}
+\setcounter{page}{2}
+
+\section*{1 Цель работы}
+Изучить архитектуру и средства программирования сопроцессора x87 и получить
+практические навыки работы с ними.
+
+\section*{2 Постановка задачи}
+Вариант 7. Вычислить для введённого пользователем значения функцию
+\[
+    f(x)=x\ln(x),\qquad x>0.
+\]
+Ввод и вывод выполняются в C++, вычисление функции --- в отдельном модуле MASM.
+Для вызова процедуры используется соглашение \texttt{cdecl}.
+
+\section*{3 График функции}
+График показывает функцию на области $x>0$, её минимум $(1/e;-1/e)$ и нуль
+$(1;0)$. Точка $(0;0)$ отмечена выколотой, поскольку $x=0$ не входит в область
+определения.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth]{graph.png}
+\caption{График функции $f(x)=x\ln(x)$ при $x>0$}
+\end{figure}
+
+\section*{4 Алгоритм вычисления}
+Команда \texttt{FYL2X} вычисляет $y\log_2(x)$. Если загрузить аргумент $x$ в
+\texttt{ST(0)} и его копию в \texttt{ST(1)}, команда даёт $x\log_2(x)$.
+Команда \texttt{FLDLN2} загружает $\ln(2)$, и произведение даёт
+\[
+    x\log_2(x)\ln(2)=x\ln(x).
+\]
+Перед вычислением программа проверяет, что $x$ конечно и положительно.
+Процедура сохраняет CWR до инициализации x87 и восстанавливает его перед
+возвратом. Результат записывается по указателю; стек сопроцессора очищается.
+
+\section*{5 Исходный код}
+\Needspace{4\baselineskip}
+\noindent\textbf{Модуль C++ --- main.cpp}
+\lstinputlisting[language=C++]{../code/main.cpp}
+
+\Needspace{10\baselineskip}
+\noindent\textbf{Заголовочный файл --- evaluate.h}
+\lstinputlisting[language=C++]{../code/evaluate.h}
+
+\Needspace{4\baselineskip}
+\noindent\textbf{Модуль MASM --- evaluate.asm}
+\lstinputlisting{../code/evaluate.asm}
+
+\Needspace{15\baselineskip}
+\section*{6 Результаты тестирования}
+Проверены значения внутри и за пределами области определения, корень и точка
+минимума. Числовые результаты сопоставлены с независимым расчётом
+$x\ln(x)$; некорректные значения проверены по сообщению программы.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.18}
+\caption{Результаты тестирования}
+\begin{tabularx}{\textwidth}{@{}c >{\raggedright\arraybackslash}p{42mm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+№ & Входное значение & Ожидаемый результат & Фактический результат \\
+\midrule
+1 & \texttt{0.5} & \texttt{-3.46573590279972643e-01} & \texttt{-3.46573590279972643e-01} \\
+2 & \texttt{1} & \texttt{0.00000000000000000e+00} & \texttt{0.00000000000000000e+00} \\
+3 & \texttt{2} & \texttt{1.38629436111989057e+00} & \texttt{1.38629436111989057e+00} \\
+4 & \texttt{0.36787944117144233} & \texttt{-3.67879441171442334e-01} & \texttt{-3.67879441171442334e-01} \\
+5 & \texttt{0} & Ошибка области определения & Ошибка области определения \\
+6 & \texttt{-1} & Ошибка области определения & Ошибка области определения \\
+7 & \texttt{abc} & Ошибка разбора ввода & Ошибка разбора ввода \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace{4\baselineskip}
+\section*{7 Вывод}
+Для варианта 7 реализовано вычисление $f(x)=x\ln(x)$ при $x>0$ с помощью
+команд сопроцессора x87. Подготовлены график функции и результаты проверки
+программы на допустимых и недопустимых входных данных.
+\end{document}
+
+
+
+
+
+
+
