@@ -44,8 +44,13 @@ int main() {
     }
 
     double result = 0.0;
-    if (evaluate(x, &result) != EvaluateStatus::Success) {
+    const int status = evaluate(x, &result);
+    if (status == EvaluateStatus::InvalidArgument) {
         std::cerr << "Ошибка: x должен быть конечным положительным числом.\n";
+        return 1;
+    }
+    if (status == EvaluateStatus::Overflow) {
+        std::cerr << "Ошибка: результат превышает диапазон типа double.\n";
         return 1;
     }
 

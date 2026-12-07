@@ -20,7 +20,7 @@ ax.scatter([minimum_x, 1.0], [minimum_y, 0.0], color="#c65d12", zorder=4, s=36)
 ax.scatter([0.0], [0.0], facecolors="white", edgecolors="#205493", linewidths=1.6,
            zorder=5, s=52)
 ax.annotate(r"Минимум: $(1/e,-1/e)$", xy=(minimum_x, minimum_y),
-            xytext=(0.72, -0.46), arrowprops={"arrowstyle": "->", "color": "#555555"},
+            xytext=(0.72, -0.41), arrowprops={"arrowstyle": "->", "color": "#555555"},
             ha="left", va="center")
 ax.annotate(r"Нуль: $x=1$", xy=(1.0, 0.0), xytext=(1.28, 0.72),
             arrowprops={"arrowstyle": "->", "color": "#555555"}, ha="left")

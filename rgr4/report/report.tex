@@ -11,11 +11,20 @@
 \setlength{\parskip}{3pt}
 \setlength{\emergencystretch}{3em}
 \pagestyle{plain}
-\lstset{basicstyle=\ttfamily\fontsize{8.5}{10.3}\selectfont,
+\lstset{basicstyle=\ttfamily\fontsize{8}{9.4}\selectfont,
  columns=fullflexible,keepspaces=true,breaklines=true,
  numbers=none,tabsize=4,showstringspaces=false,
  frame=single,xleftmargin=0pt,
  aboveskip=5pt,belowskip=5pt}
+\captionsetup{labelformat=empty,labelsep=none}
+\newcommand{\testshot}[3]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.87\textwidth,trim=2bp 924bp 1098bp 16bp,clip]%
+      {../tests/screenshots/test-#1.png}
+    \caption{Рисунок #2 --- #3}
+  \end{figure}%
+}
 
 \begin{document}
 \begin{titlepage}
@@ -61,7 +70,7 @@ $(1;0)$. Точка $(0;0)$ отмечена выколотой, посколь�
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.94\textwidth]{graph.png}
-\caption{График функции $f(x)=x\ln(x)$ при $x>0$}
+\caption{Рисунок 1 --- График функции $f(x)=x\ln(x)$ при $x>0$}
 \end{figure}
 
 \section*{4 Алгоритм вычисления}
@@ -80,11 +89,10 @@ $(1;0)$. Точка $(0;0)$ отмечена выколотой, посколь�
 \noindent\textbf{Модуль C++ --- main.cpp}
 \lstinputlisting[language=C++]{../code/main.cpp}
 
-\Needspace{10\baselineskip}
+\clearpage
 \noindent\textbf{Заголовочный файл --- evaluate.h}
 \lstinputlisting[language=C++]{../code/evaluate.h}
 
-\Needspace{4\baselineskip}
 \noindent\textbf{Модуль MASM --- evaluate.asm}
 \lstinputlisting{../code/evaluate.asm}
 
@@ -98,7 +106,7 @@ $x\ln(x)$; некорректные значения проверены по с�
 \centering
 \small
 \renewcommand{\arraystretch}{1.18}
-\caption{Результаты тестирования}
+\caption{Таблица 1 --- Результаты тестирования}
 \begin{tabularx}{\textwidth}{@{}c >{\raggedright\arraybackslash}p{42mm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
 \toprule
 № & Входное значение & Ожидаемый результат & Фактический результат \\
@@ -107,23 +115,27 @@ $x\ln(x)$; некорректные значения проверены по с�
 2 & \texttt{1} & \texttt{0.00000000000000000e+00} & \texttt{0.00000000000000000e+00} \\
 3 & \texttt{2} & \texttt{1.38629436111989057e+00} & \texttt{1.38629436111989057e+00} \\
 4 & \texttt{0.36787944117144233} & \texttt{-3.67879441171442334e-01} & \texttt{-3.67879441171442334e-01} \\
-5 & \texttt{0} & Ошибка области определения & Ошибка области определения \\
-6 & \texttt{-1} & Ошибка области определения & Ошибка области определения \\
-7 & \texttt{abc} & Ошибка разбора ввода & Ошибка разбора ввода \\
+5 & \texttt{0} & Ошибка: x должен быть конечным положительным числом. & Ошибка: x должен быть конечным положительным числом. \\
+6 & \texttt{-1} & Ошибка: x должен быть конечным положительным числом. & Ошибка: x должен быть конечным положительным числом. \\
+7 & \texttt{abc} & Ошибка: введите одно число. & Ошибка: введите одно число. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
+\testshot{1}{2}{Результат выполнения программы при $x=0.5$}
+\testshot{2}{3}{Результат выполнения программы при $x=1$}
+\testshot{3}{4}{Результат выполнения программы при $x=2$}
+\testshot{4}{5}{Вычисление значения функции в точке минимума}
+\testshot{5}{6}{Обработка нулевого аргумента}
+\testshot{6}{7}{Обработка отрицательного аргумента}
+\testshot{7}{8}{Обработка некорректного ввода}
+
+Переполнение для $x=\texttt{1e308}$ проверено отдельно. Получено сообщение:
+\par\noindent «Ошибка: результат превышает диапазон типа double.»
+
 \Needspace{4\baselineskip}
 \section*{7 Вывод}
 Для варианта 7 реализовано вычисление $f(x)=x\ln(x)$ при $x>0$ с помощью
-команд сопроцессора x87. Подготовлены график функции и результаты проверки
-программы на допустимых и недопустимых входных данных.
+команд сопроцессора x87. Выполнены семь основных тестов и отдельная проверка
+переполнения.
 \end{document}
-
-
-
-
-
-
-

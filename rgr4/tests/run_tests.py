@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PROGRAM = ROOT / "code" / "build" / "lab4.exe"
 RESULTS = Path(__file__).with_name("results.csv")
 NUMBER_PATTERN = re.compile(r"f\(x\) = ([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)")
+ERROR_PATTERN = re.compile(r"Ошибка:[^\r\n]*")
 
 
 def run_program(input_text):
@@ -54,13 +55,15 @@ def main():
                     actual_value, expected_value, rel_tol=1e-14, abs_tol=1e-15
                 )
         elif kind == "domain":
-            expected = "Ошибка области определения"
-            passed = return_code == 1 and "конечным положительным" in output
-            actual = expected if passed else output.strip().replace("\n", " ")
+            expected = "Ошибка: x должен быть конечным положительным числом."
+            match = ERROR_PATTERN.search(output)
+            actual = match.group(0) if match else output.strip().replace("\n", " ")
+            passed = return_code == 1 and actual == expected
         else:
-            expected = "Ошибка разбора ввода"
-            passed = return_code == 1 and "введите одно число" in output
-            actual = expected if passed else output.strip().replace("\n", " ")
+            expected = "Ошибка: введите одно число."
+            match = ERROR_PATTERN.search(output)
+            actual = match.group(0) if match else output.strip().replace("\n", " ")
+            passed = return_code == 1 and actual == expected
 
         rows.append(
             {
@@ -83,7 +86,22 @@ def main():
     print(summary)
     for number, input_text, return_code, output in failures:
         print(f"Тест {number}, ввод {input_text!r}, код {return_code}: {output}")
-    return 1 if failures else 0
+
+    overflow_code, overflow_output = run_program("1e308")
+    overflow_match = ERROR_PATTERN.search(overflow_output)
+    overflow_actual = overflow_match.group(0) if overflow_match else overflow_output.strip()
+    overflow_expected = "Ошибка: результат превышает диапазон типа double."
+    overflow_passed = overflow_code == 1 and overflow_actual == overflow_expected
+    overflow_text = (
+        "Дополнительная проверка переполнения\n"
+        "Ввод: 1e308\n"
+        f"Ожидалось: {overflow_expected}\n"
+        f"Фактически: {overflow_actual}\n"
+        f"Результат: {'пройдена' if overflow_passed else 'ошибка'}\n"
+    )
+    Path(__file__).with_name("overflow-check.txt").write_text(overflow_text, encoding="utf-8")
+    print(overflow_text, end="")
+    return 1 if failures or not overflow_passed else 0
 
 
 if __name__ == "__main__":
